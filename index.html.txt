@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>REAKTÖR YÜZDE DÜŞÜRME HESAPLAYICI (KOD:YEŞİL)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .tabular-nums {
+            font-variant-numeric: tabular-nums;
+        }
+        .surface-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(8px);
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-emerald-50/90 via-teal-50/40 to-slate-100 text-slate-800 antialiased selection:bg-emerald-200 selection:text-emerald-950">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 space-y-6">
+
+        <!-- Sade Üst Başlık -->
+        <header class="surface-card rounded-3xl border border-emerald-200/80 shadow-sm shadow-emerald-900/5 p-5 sm:p-7">
+            <div class="space-y-1.5">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-100/90 border border-emerald-200/80 text-emerald-800 text-[11px] font-bold tracking-wider uppercase w-fit">
+                    <span class="w-2 h-2 rounded-full bg-emerald-600 animate-pulse"></span>
+                    KOD:YEŞİL • KÜTLE DENGESİ &amp; SERİ MOD
+                </div>
+                <h1 class="text-xl sm:text-2xl lg:text-3xl font-extrabold tracking-tight text-slate-900">
+                    REAKTÖR YÜZDE DÜŞÜRME HESAPLAYICI (KOD:YEŞİL)
+                </h1>
+                <p class="text-sm text-slate-600 max-w-3xl">
+                    Saf su / çözücü ilavesiyle kütle dengesi üzerinden yüzde düşürme, kapasite taşması kontrolü ve seri kayıt hesaplayıcı.
+                </p>
+            </div>
+        </header>
+
+        <!-- Hata Bildirim Kutusu -->
+        <div id="hataKutusu" class="hidden rounded-2xl border border-rose-300 bg-rose-50/95 px-4 py-3.5 text-rose-900 text-sm font-medium flex items-center justify-between gap-3 shadow-sm" role="alert">
+            <span id="hataMetni"></span>
+            <button type="button" onclick="hataGizle()" class="text-rose-700 hover:text-rose-950 font-bold px-2 py-0.5 rounded-lg hover:bg-rose-100 transition cursor-pointer" aria-label="Kapat">✕</button>
+        </div>
+
+        <!-- İki Satırlı Ana Hesaplama Formu -->
+        <section class="surface-card rounded-3xl border border-emerald-200/75 shadow-sm shadow-emerald-900/5 p-5 sm:p-7">
+            <form id="hesapFormu" class="space-y-5" novalidate>
+                <!-- Satır 1: Parti / Lot No, Ürün Adı, Reaktör Kapasitesi (kg) -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
+                    <div>
+                        <div class="flex items-center justify-between mb-1.5">
+                            <label for="partiLotNo" class="block text-xs font-bold uppercase tracking-wider text-slate-600">
+                                Parti / Lot No
+                            </label>
+                            <button
+                                type="button"
+                                id="yeniLotBtn"
+                                class="text-xs font-semibold text-emerald-700 hover:text-emerald-900 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/90 px-2.5 py-0.5 rounded-lg transition cursor-pointer"
+                            >
+                                Yeni Lot
+                            </button>
+                        </div>
+                        <input
+                            type="text"
+                            id="partiLotNo"
+                            placeholder="Örn: 261207R011"
+                            class="tabular-nums w-full rounded-xl border border-slate-200/90 bg-slate-50/70 focus:bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none focus:ring-4 focus:ring-emerald-500/15 transition"
+                        >
+                    </div>
+
+                    <div>
+                        <label for="urunAdi" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                            Ürün Adı
+                        </label>
+                        <input
+                            type="text"
+                            id="urunAdi"
+                            placeholder="Örn: Kobalt"
+                            class="w-full rounded-xl border border-slate-200/90 bg-slate-50/70 focus:bg-white px-3.5 py-2.5 text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none focus:ring-4 focus:ring-emerald-500/15 transition"
+                        >
+                    </div>
+
+                    <div>
+                        <label for="reaktorKapasitesi" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                            Reaktör Kapasitesi (kg)
+                        </label>
+                        <input
+                            type="number"
+                            step="any"
+                            min="0"
+                            id="reaktorKapasitesi"
+                            placeholder="Örn: 5000"
+                            class="tabular-nums w-full rounded-xl border border-slate-200/90 bg-slate-50/70 focus:bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none focus:ring-4 focus:ring-emerald-500/15 transition"
+                        >
+                    </div>
+                </div>
+
+                <!-- Satır 2: Mevcut Kütle (kg), Lab Sonucu Mevcut Yüzde (%), Hedef Yüzde (%) -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
+                    <div>
+                        <label for="mevcutKutle" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                            Mevcut Kütle (kg)
+                        </label>
+                        <input
+                            type="number"
+                            step="any"
+                            min="0.0001"
+                            id="mevcutKutle"
+                            placeholder="Örn: 1200"
+                            class="tabular-nums w-full rounded-xl border border-slate-200/90 bg-slate-50/70 focus:bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none focus:ring-4 focus:ring-emerald-500/15 transition"
+                        >
+                    </div>
+
+                    <div>
+                        <label for="mevcutYuzde" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                            Lab Sonucu Mevcut Yüzde (%)
+                        </label>
+                        <input
+                            type="number"
+                            step="any"
+                            min="0.0001"
+                            max="100"
+                            id="mevcutYuzde"
+                            placeholder="Örn: 25"
+                            class="tabular-nums w-full rounded-xl border border-slate-200/90 bg-slate-50/70 focus:bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none focus:ring-4 focus:ring-emerald-500/15 transition"
+                        >
+                    </div>
+
+                    <div>
+                        <label for="hedefYuzde" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                            Hedef Yüzde (%)
+                        </label>
+                        <input
+                            type="number"
+                            step="any"
+                            min="0.0001"
+                            max="99.9999"
+                            id="hedefYuzde"
+                            placeholder="Örn: 20"
+                            class="tabular-nums w-full rounded-xl border border-slate-200/90 bg-slate-50/70 focus:bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none focus:ring-4 focus:ring-emerald-500/15 transition"
+                        >
+                    </div>
+                </div>
+
+                <!-- Kademeli Kütle Devralma & Hesapla / Temizle Butonları -->
+                <div class="pt-1 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                    <div id="devralSatiri" class="hidden rounded-2xl bg-emerald-50/90 border border-emerald-200/80 px-4 py-2.5">
+                        <label class="inline-flex items-center gap-2.5 cursor-pointer select-none text-sm font-medium text-emerald-950">
+                            <input
+                                type="checkbox"
+                                id="kutleDevralCheckbox"
+                                checked
+                                class="w-4 h-4 rounded border-emerald-400 text-emerald-600 focus:ring-emerald-500 cursor-pointer"
+                            >
+                            <span>
+                                Önceki adımın yeni toplam kütlesini mevcut kütle olarak devral (<strong id="devralKutleMetni" class="tabular-nums font-bold">0.00 kg</strong>)
+                            </span>
+                        </label>
+                    </div>
+
+                    <div class="sm:ml-auto flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full sm:w-auto">
+                        <button
+                            type="button"
+                            id="temizleBtn"
+                            class="w-full sm:w-auto px-5 py-3 rounded-xl bg-white hover:bg-slate-50 active:bg-slate-100 border border-slate-200 text-slate-700 font-bold text-sm transition cursor-pointer"
+                        >
+                            Temizle
+                        </button>
+                        <button
+                            type="submit"
+                            class="w-full sm:w-auto px-7 py-3 rounded-xl bg-gradient-to-b from-emerald-600 to-emerald-700 hover:from-emerald-500 hover:to-emerald-700 active:from-emerald-700 active:to-emerald-800 text-white font-bold text-sm shadow-sm shadow-emerald-900/15 transition cursor-pointer"
+                        >
+                            Hesapla
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </section>
+
+        <!-- Sade Uyarı Bantları -->
+        <section id="uyarilarBolumu" class="space-y-2.5">
+            <div id="buyukDusumeUyari" class="hidden rounded-2xl border border-amber-300 bg-amber-50/95 px-4 py-3 text-sm text-amber-950 font-medium shadow-xs">
+                <span id="buyukDusumeMetni"></span>
+            </div>
+
+            <div id="kapasiteTasmaUyari" class="hidden rounded-2xl border border-rose-300 bg-rose-50/95 px-4 py-3 text-sm text-rose-950 font-medium shadow-xs">
+                <span id="kapasiteTasmaMetni"></span>
+            </div>
+        </section>
+
+        <!-- Üç Sonuç Kartı -->
+        <section class="surface-card rounded-3xl border border-emerald-200/75 shadow-sm shadow-emerald-900/5 p-5 sm:p-7">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
+                <div class="rounded-2xl border border-emerald-200/90 bg-gradient-to-br from-emerald-50/95 to-teal-50/50 p-5">
+                    <span class="text-xs font-bold uppercase tracking-wider text-emerald-800 block">
+                        Eklenecek Saf Su / Çözücü (kg)
+                    </span>
+                    <div class="mt-2.5 flex items-baseline gap-1.5">
+                        <span id="kartEklenenSu" class="tabular-nums text-2xl sm:text-3xl font-extrabold text-emerald-700">0.00</span>
+                        <span class="text-sm font-bold text-emerald-700/80">kg</span>
+                    </div>
+                </div>
+
+                <div class="rounded-2xl border border-slate-200/80 bg-white/90 p-5">
+                    <span class="text-xs font-bold uppercase tracking-wider text-slate-500 block">
+                        Yeni Toplam Kütle (kg)
+                    </span>
+                    <div class="mt-2.5 flex items-baseline gap-1.5">
+                        <span id="kartYeniKutle" class="tabular-nums text-2xl sm:text-3xl font-extrabold text-slate-900">0.00</span>
+                        <span class="text-sm font-bold text-slate-500">kg</span>
+                    </div>
+                </div>
+
+                <div class="rounded-2xl border border-slate-200/80 bg-white/90 p-5">
+                    <span class="text-xs font-bold uppercase tracking-wider text-slate-500 block">
+                        Yüzde Düşüşü (Puan)
+                    </span>
+                    <div class="mt-2.5 flex items-baseline gap-1.5">
+                        <span id="kartYuzdeDususu" class="tabular-nums text-2xl sm:text-3xl font-extrabold text-slate-900">0.00</span>
+                        <span class="text-sm font-bold text-slate-500">puan</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Seri Hesaplama Geçmişi Tablosu -->
+        <section class="surface-card rounded-3xl border border-emerald-200/75 shadow-sm shadow-emerald-900/5 overflow-hidden">
+            <div class="px-5 sm:px-7 py-4 bg-emerald-50/50 border-b border-slate-200/80 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <div>
+                    <h2 class="text-base font-bold text-slate-900">Seri Hesaplama Geçmişi</h2>
+                    <p id="toplamSuOzeti" class="text-xs sm:text-sm font-semibold text-emerald-700 mt-0.5 tabular-nums">
+                        Toplam Eklenen Saf Su / Çözücü: 0.00 kg
+                    </p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <button
+                        type="button"
+                        id="csvIndirBtn"
+                        class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white text-xs font-bold transition cursor-pointer shadow-xs"
+                    >
+                        Excel / CSV İndir
+                    </button>
+                    <button
+                        type="button"
+                        id="gecmisiTemizleBtn"
+                        class="px-4 py-2 rounded-xl bg-white hover:bg-rose-50 border border-slate-200 hover:border-rose-300 text-slate-700 hover:text-rose-700 text-xs font-bold transition cursor-pointer"
+                    >
+                        Geçmişi Temizle
+                    </button>
+                </div>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-100/80 border-b border-slate-200/80 text-[11px] font-bold uppercase tracking-wider text-slate-600">
+                            <th class="py-3 px-3.5">Adım</th>
+                            <th class="py-3 px-3.5">Lot No</th>
+                            <th class="py-3 px-3.5">Ürün Adı</th>
+                            <th class="py-3 px-3.5">Mevcut Kütle (kg)</th>
+                            <th class="py-3 px-3.5">Lab Mevcut %</th>
+                            <th class="py-3 px-3.5">Hedef %</th>
+                            <th class="py-3 px-3.5 text-emerald-800">Eklenecek Çözücü (kg)</th>
+                            <th class="py-3 px-3.5">Yeni Toplam Kütle (kg)</th>
+                            <th class="py-3 px-3.5">Kapasite (kg)</th>
+                            <th class="py-3 px-3.5 text-right">İşlem</th>
+                        </tr>
+                    </thead>
+                    <tbody id="gecmisTabloGovde" class="divide-y divide-slate-200/70 text-xs sm:text-sm"></tbody>
+                </table>
+            </div>
+
+            <div id="bosTabloMesaji" class="py-9 px-4 text-center text-sm text-slate-500">
+                Henüz hesaplama kaydı bulunmuyor.
+            </div>
+        </section>
+
+    </div>
+
+    <script>
+        // --- Sabitler ve Kalıcı Durum Anahtarları ---
+        const LOT_ILK_SIRA = 11;
+        const STORAGE_GECMIS_KEY = "reaktor_yesil_seri_gecmis_v1";
+        const STORAGE_LOT_SAYAC_KEY = "reaktor_yesil_lot_sayac_v1";
+        const STORAGE_DEVRAL_KEY = "reaktor_yesil_kutle_devral_v1";
+
+        let seriGecmis = [];
+        let sonSonuc = null;
+        let lotSayac = LOT_ILK_SIRA;
+
+        // --- DOM Elemanları ---
+        const hesapFormu = document.getElementById("hesapFormu");
+        const partiLotNoInput = document.getElementById("partiLotNo");
+        const yeniLotBtn = document.getElementById("yeniLotBtn");
+        const urunAdiInput = document.getElementById("urunAdi");
+        const reaktorKapasitesiInput = document.getElementById("reaktorKapasitesi");
+        const mevcutKutleInput = document.getElementById("mevcutKutle");
+        const mevcutYuzdeInput = document.getElementById("mevcutYuzde");
+        const hedefYuzdeInput = document.getElementById("hedefYuzde");
+        const temizleBtn = document.getElementById("temizleBtn");
+
+        const devralSatiri = document.getElementById("devralSatiri");
+        const kutleDevralCheckbox = document.getElementById("kutleDevralCheckbox");
+        const devralKutleMetni = document.getElementById("devralKutleMetni");
+
+        const hataKutusu = document.getElementById("hataKutusu");
+        const hataMetni = document.getElementById("hataMetni");
+
+        const buyukDusumeUyari = document.getElementById("buyukDusumeUyari");
+        const buyukDusumeMetni = document.getElementById("buyukDusumeMetni");
+        const kapasiteTasmaUyari = document.getElementById("kapasiteTasmaUyari");
+        const kapasiteTasmaMetni = document.getElementById("kapasiteTasmaMetni");
+
+        const kartEklenenSu = document.getElementById("kartEklenenSu");
+        const kartYeniKutle = document.getElementById("kartYeniKutle");
+        const kartYuzdeDususu = document.getElementById("kartYuzdeDususu");
+
+        const toplamSuOzeti = document.getElementById("toplamSuOzeti");
+        const gecmisTabloGovde = document.getElementById("gecmisTabloGovde");
+        const bosTabloMesaji = document.getElementById("bosTabloMesaji");
+        const csvIndirBtn = document.getElementById("csvIndirBtn");
+        const gecmisiTemizleBtn = document.getElementById("gecmisiTemizleBtn");
+
+        // --- Yardımcı Fonksiyonlar ---
+        function sayiCoz(hamDeger) {
+            if (typeof hamDeger === "number") return hamDeger;
+            if (typeof hamDeger !== "string") return NaN;
+            const temiz = hamDeger.trim().replace(",", ".");
+            if (temiz === "") return NaN;
+            return Number(temiz);
+        }
+
+        function formatSayi(sayi, ondalik = 2) {
+            if (!Number.isFinite(sayi)) return "0.00";
+            return sayi.toFixed(ondalik);
+        }
+
+        // Bugünün tarihini YYMMDD formatında döndürür
+        function bugunYYMMDD() {
+            const d = new Date();
+            const yy = String(d.getFullYear()).slice(-2);
+            const mm = String(d.getMonth() + 1).padStart(2, "0");
+            const dd = String(d.getDate()).padStart(2, "0");
+            return `${yy}${mm}${dd}`;
+        }
+
+        // localStorage'dan geçmiş, lot sayacı ve kademeli devralma durumunu yükler
+        function kaliciVerileriYukle() {
+            try {
+                const kayitliSayac = localStorage.getItem(STORAGE_LOT_SAYAC_KEY);
+                const parsedSayac = parseInt(kayitliSayac, 10);
+                lotSayac = Number.isFinite(parsedSayac) && parsedSayac >= LOT_ILK_SIRA
+                    ? parsedSayac
+                    : LOT_ILK_SIRA;
+
+                const kayitliDevral = localStorage.getItem(STORAGE_DEVRAL_KEY);
+                if (kayitliDevral !== null) {
+                    kutleDevralCheckbox.checked = kayitliDevral === "true";
+                }
+
+                const hamGecmis = localStorage.getItem(STORAGE_GECMIS_KEY);
+                if (hamGecmis) {
+                    const parsed = JSON.parse(hamGecmis);
+                    if (Array.isArray(parsed)) {
+                        seriGecmis = parsed
+                            .filter((item) => item && typeof item === "object")
+                            .map((item, index) => ({
+                                adim: index + 1,
+                                lotNo: String(item.lotNo || ""),
+                                urunAdi: String(item.urunAdi || ""),
+                                mevcutKutleKg: Number(item.mevcutKutleKg) || 0,
+                                mevcutYuzde: Number(item.mevcutYuzde) || 0,
+                                hedefYuzde: Number(item.hedefYuzde) || 0,
+                                eklenenKg: Number(item.eklenenKg) || 0,
+                                yeniToplamKg: Number(item.yeniToplamKg) || 0,
+                                yuzdeDususu: Number(item.yuzdeDususu) || 0,
+                                kapasiteGecerli: Boolean(item.kapasiteGecerli),
+                                kapasiteKg: Number(item.kapasiteKg) || 0,
+                                tasmaVar: Boolean(item.tasmaVar),
+                                asimKg: Number(item.asimKg) || 0
+                            }));
+                    }
+                }
+            } catch (err) {
+                seriGecmis = [];
+                lotSayac = LOT_ILK_SIRA;
+            }
+        }
+
+        // Geçmiş, lot sayacı ve kademeli devralma durumunu localStorage'a kaydeder
+        function kaliciVerileriKaydet() {
+            try {
+                localStorage.setItem(STORAGE_GECMIS_KEY, JSON.stringify(seriGecmis));
+                localStorage.setItem(STORAGE_LOT_SAYAC_KEY, String(lotSayac));
+                localStorage.setItem(STORAGE_DEVRAL_KEY, String(kutleDevralCheckbox.checked));
+            } catch (err) {
+                // Tarayıcı depolama sınırlarında sessizce geç
+            }
+        }
+
+        function adimlariYenidenNumarala() {
+            seriGecmis = seriGecmis.map((kayit, idx) => ({
+                ...kayit,
+                adim: idx + 1
+            }));
+        }
+
+        // YYMMDD + R + 3 haneli sıralı lot üretir (örn. 261207R011)
+        function yeniLotNumarasiUret() {
+            const tarihKodu = bugunYYMMDD();
+            const onek = `${tarihKodu}R`;
+            const mevcutEslesme = partiLotNoInput.value.trim().match(new RegExp(`^${onek}(\\d+)$`));
+            if (mevcutEslesme) {
+                const mevcutNum = parseInt(mevcutEslesme[1], 10);
+                if (Number.isFinite(mevcutNum) && mevcutNum >= lotSayac) {
+                    lotSayac = mevcutNum + 1;
+                }
+            }
+            const lotNo = `${onek}${String(lotSayac).padStart(3, "0")}`;
+            lotSayac += 1;
+            kaliciVerileriKaydet();
+            return lotNo;
+        }
+
+        function hataGoster(mesaj) {
+            hataMetni.textContent = mesaj;
+            hataKutusu.classList.remove("hidden");
+        }
+
+        function hataGizle() {
+            hataKutusu.classList.add("hidden");
+            hataMetni.textContent = "";
+        }
+
+        // --- Kütle Dengesi Hesaplama ---
+        function hesaplaYuzdeDusurme(m1, c1Pct, c2Pct, kapasiteKg) {
+            if (!Number.isFinite(m1) || m1 <= 0) {
+                throw new Error("Mevcut kütle 0'dan büyük geçerli bir sayı olmalıdır.");
+            }
+            if (!Number.isFinite(c1Pct) || c1Pct <= 0 || c1Pct > 100) {
+                throw new Error("Lab sonucu mevcut yüzde 0 ile 100 arasında olmalıdır.");
+            }
+            if (!Number.isFinite(c2Pct) || c2Pct <= 0 || c2Pct >= 100) {
+                throw new Error("Hedef yüzde 0 ile 100 arasında olmalıdır.");
+            }
+            if (c1Pct <= c2Pct) {
+                throw new Error("Lab sonucu mevcut yüzde, hedef yüzdeden büyük olmalıdır.");
+            }
+
+            const c1 = c1Pct / 100.0;
+            const c2 = c2Pct / 100.0;
+
+            const eklenenKg = (m1 * (c1 - c2)) / c2;
+            const yeniToplamKg = m1 + eklenenKg;
+            const yuzdeDususu = c1Pct - c2Pct;
+
+            const kapasiteGecerli = Number.isFinite(kapasiteKg) && kapasiteKg > 0;
+            const tasmaVar = kapasiteGecerli && yeniToplamKg > kapasiteKg;
+            const asimKg = tasmaVar ? yeniToplamKg - kapasiteKg : 0;
+
+            return {
+                mevcutKutleKg: m1,
+                mevcutYuzde: c1Pct,
+                hedefYuzde: c2Pct,
+                eklenenKg,
+                yeniToplamKg,
+                yuzdeDususu,
+                kapasiteGecerli,
+                kapasiteKg,
+                tasmaVar,
+                asimKg
+            };
+        }
+
+        // --- Uyarı Bantlarını Güncelle ---
+        function uyarilariGuncelle(sonuc) {
+            if (!sonuc) {
+                buyukDusumeUyari.classList.add("hidden");
+                kapasiteTasmaUyari.classList.add("hidden");
+                return;
+            }
+
+            if (sonuc.yuzdeDususu >= 5.0) {
+                buyukDusumeMetni.textContent =
+                    `Uyarı: Tek adımda ${formatSayi(sonuc.yuzdeDususu)} puan yüzde düşüşü gerçekleşiyor. Kademeli seyreltme ve ara numune kontrolü önerilir.`;
+                buyukDusumeUyari.classList.remove("hidden");
+            } else {
+                buyukDusumeUyari.classList.add("hidden");
+            }
+
+            if (sonuc.tasmaVar) {
+                kapasiteTasmaMetni.textContent =
+                    `Reaktör kapasitesi taşması uyarısı: Kapasite ${formatSayi(sonuc.kapasiteKg)} kg, yeni toplam kütle ${formatSayi(sonuc.yeniToplamKg)} kg, fazla kütle +${formatSayi(sonuc.asimKg)} kg.`;
+                kapasiteTasmaUyari.classList.remove("hidden");
+            } else {
+                kapasiteTasmaUyari.classList.add("hidden");
+            }
+        }
+
+        // --- Sonuç Kartlarını Güncelle ---
+        function sonuclariGuncelle(sonuc) {
+            kartEklenenSu.textContent = formatSayi(sonuc.eklenenKg);
+            kartYeniKutle.textContent = formatSayi(sonuc.yeniToplamKg);
+            kartYuzdeDususu.textContent = formatSayi(sonuc.yuzdeDususu);
+            uyarilariGuncelle(sonuc);
+        }
+
+        // --- Kademeli Devralma Alanını Güncelle ---
+        function devralmaAlaniniGuncelle(kutleyiDoldur = false) {
+            if (seriGecmis.length > 0) {
+                const sonKayit = seriGecmis[seriGecmis.length - 1];
+                devralKutleMetni.textContent = `${formatSayi(sonKayit.yeniToplamKg)} kg`;
+                devralSatiri.classList.remove("hidden");
+                if (kutleyiDoldur && kutleDevralCheckbox.checked) {
+                    mevcutKutleInput.value = formatSayi(sonKayit.yeniToplamKg);
+                }
+            } else {
+                devralSatiri.classList.add("hidden");
+            }
+        }
+
+        // --- Tek Satır Silme ---
+        function kaydiSil(index) {
+            if (index < 0 || index >= seriGecmis.length) return;
+            seriGecmis.splice(index, 1);
+            adimlariYenidenNumarala();
+            kaliciVerileriKaydet();
+            tabloyuGuncelle();
+
+            if (seriGecmis.length > 0) {
+                const sonKayit = seriGecmis[seriGecmis.length - 1];
+                sonSonuc = sonKayit;
+                sonuclariGuncelle(sonKayit);
+                devralmaAlaniniGuncelle(true);
+            } else {
+                sonSonuc = null;
+                kartEklenenSu.textContent = "0.00";
+                kartYeniKutle.textContent = "0.00";
+                kartYuzdeDususu.textContent = "0.00";
+                uyarilariGuncelle(null);
+                devralSatiri.classList.add("hidden");
+            }
+        }
+
+        // --- Geçmiş Tablosunu Güncelle ---
+        function tabloyuGuncelle() {
+            gecmisTabloGovde.innerHTML = "";
+            let toplamEklenenSu = 0;
+
+            if (seriGecmis.length === 0) {
+                bosTabloMesaji.classList.remove("hidden");
+                toplamSuOzeti.textContent = "Toplam Eklenen Saf Su / Çözücü: 0.00 kg";
+                return;
+            }
+
+            bosTabloMesaji.classList.add("hidden");
+
+            seriGecmis.forEach((kayit, idx) => {
+                toplamEklenenSu += kayit.eklenenKg;
+
+                const tr = document.createElement("tr");
+                tr.className = "hover:bg-emerald-50/40 transition";
+
+                const hucreler = [
+                    `#${kayit.adim}`,
+                    kayit.lotNo || "-",
+                    kayit.urunAdi || "-",
+                    formatSayi(kayit.mevcutKutleKg),
+                    formatSayi(kayit.mevcutYuzde),
+                    formatSayi(kayit.hedefYuzde),
+                    formatSayi(kayit.eklenenKg),
+                    formatSayi(kayit.yeniToplamKg),
+                    kayit.kapasiteGecerli ? formatSayi(kayit.kapasiteKg) : "-"
+                ];
+
+                hucreler.forEach((metin, colIdx) => {
+                    const td = document.createElement("td");
+                    td.className = "py-3 px-3.5 tabular-nums whitespace-nowrap " + (
+                        colIdx === 0 ? "font-bold text-slate-700" :
+                        colIdx === 1 ? "font-semibold text-slate-800" :
+                        colIdx === 6 ? "font-bold text-emerald-700" :
+                        colIdx === 7 ? "font-semibold text-slate-900" :
+                        "text-slate-700"
+                    );
+                    td.textContent = metin;
+                    tr.appendChild(td);
+                });
+
+                const silTd = document.createElement("td");
+                silTd.className = "py-3 px-3.5 text-right whitespace-nowrap";
+                const silBtn = document.createElement("button");
+                silBtn.type = "button";
+                silBtn.className = "px-2.5 py-1 rounded-lg text-xs font-semibold text-rose-700 hover:text-rose-900 bg-rose-50 hover:bg-rose-100 border border-rose-200/80 transition cursor-pointer";
+                silBtn.textContent = "Sil";
+                silBtn.addEventListener("click", () => kaydiSil(idx));
+                silTd.appendChild(silBtn);
+                tr.appendChild(silTd);
+
+                gecmisTabloGovde.appendChild(tr);
+            });
+
+            toplamSuOzeti.textContent = `Toplam Eklenen Saf Su / Çözücü: ${formatSayi(toplamEklenenSu)} kg`;
+        }
+
+        // --- Excel / CSV İndir (UTF-8 BOM, Noktalı Virgüllü) ---
+        function csvIndir() {
+            if (seriGecmis.length === 0) {
+                hataGoster("Dışa aktarılacak seri hesaplama kaydı bulunmuyor.");
+                return;
+            }
+
+            hataGizle();
+            const basliklar = [
+                "Adım",
+                "Lot No",
+                "Ürün Adı",
+                "Mevcut Kütle (kg)",
+                "Lab Mevcut %",
+                "Hedef %",
+                "Eklenecek Çözücü (kg)",
+                "Yeni Toplam Kütle (kg)",
+                "Kapasite (kg)"
+            ];
+
+            const satirlar = [basliklar.join(";")];
+            let toplamEklenen = 0;
+
+            for (const k of seriGecmis) {
+                toplamEklenen += k.eklenenKg;
+                const temizLot = `"${String(k.lotNo || "").replace(/"/g, '""')}"`;
+                const temizUrun = `"${String(k.urunAdi || "").replace(/"/g, '""')}"`;
+
+                satirlar.push([
+                    k.adim,
+                    temizLot,
+                    temizUrun,
+                    formatSayi(k.mevcutKutleKg).replace(".", ","),
+                    formatSayi(k.mevcutYuzde).replace(".", ","),
+                    formatSayi(k.hedefYuzde).replace(".", ","),
+                    formatSayi(k.eklenenKg).replace(".", ","),
+                    formatSayi(k.yeniToplamKg).replace(".", ","),
+                    k.kapasiteGecerli ? formatSayi(k.kapasiteKg).replace(".", ",") : "-"
+                ].join(";"));
+            }
+
+            satirlar.push([
+                "",
+                "",
+                "TOPLAM EKLENEN SAF SU / ÇÖZÜCÜ",
+                "",
+                "",
+                "",
+                formatSayi(toplamEklenen).replace(".", ","),
+                "",
+                ""
+            ].join(";"));
+
+            const csvIcerik = "\uFEFF" + satirlar.join("\r\n");
+            const blob = new Blob([csvIcerik], { type: "text/csv;charset=utf-8;" });
+            const url = URL.createObjectURL(blob);
+
+            const link = document.createElement("a");
+            link.href = url;
+            link.download = `reaktor_yesil_seri_hesap_${bugunYYMMDD()}.csv`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+        }
+
+        // --- Formu Temizle ---
+        function formuTemizle() {
+            hataGizle();
+            partiLotNoInput.value = "";
+            urunAdiInput.value = "";
+            reaktorKapasitesiInput.value = "";
+            mevcutYuzdeInput.value = "";
+            hedefYuzdeInput.value = "";
+
+            if (seriGecmis.length > 0 && kutleDevralCheckbox.checked) {
+                const sonKayit = seriGecmis[seriGecmis.length - 1];
+                mevcutKutleInput.value = formatSayi(sonKayit.yeniToplamKg);
+            } else {
+                mevcutKutleInput.value = "";
+            }
+
+            sonSonuc = null;
+            kartEklenenSu.textContent = "0.00";
+            kartYeniKutle.textContent = "0.00";
+            kartYuzdeDususu.textContent = "0.00";
+            uyarilariGuncelle(null);
+        }
+
+        // --- Olay Dinleyicileri ---
+        yeniLotBtn.addEventListener("click", () => {
+            partiLotNoInput.value = yeniLotNumarasiUret();
+            hataGizle();
+        });
+
+        temizleBtn.addEventListener("click", formuTemizle);
+
+        kutleDevralCheckbox.addEventListener("change", () => {
+            kaliciVerileriKaydet();
+            devralmaAlaniniGuncelle(true);
+        });
+
+        reaktorKapasitesiInput.addEventListener("input", () => {
+            if (!sonSonuc) return;
+            const yeniKap = sayiCoz(reaktorKapasitesiInput.value);
+            const kapasiteGecerli = Number.isFinite(yeniKap) && yeniKap > 0;
+            const tasmaVar = kapasiteGecerli && sonSonuc.yeniToplamKg > yeniKap;
+            const asimKg = tasmaVar ? sonSonuc.yeniToplamKg - yeniKap : 0;
+
+            sonSonuc = {
+                ...sonSonuc,
+                kapasiteGecerli,
+                kapasiteKg: yeniKap,
+                tasmaVar,
+                asimKg
+            };
+            uyarilariGuncelle(sonSonuc);
+        });
+
+        hesapFormu.addEventListener("submit", (e) => {
+            e.preventDefault();
+            hataGizle();
+
+            try {
+                const lotNo = partiLotNoInput.value.trim();
+                const urunAdi = urunAdiInput.value.trim();
+                const kapasiteKg = sayiCoz(reaktorKapasitesiInput.value);
+                const mevcutKutleKg = sayiCoz(mevcutKutleInput.value);
+                const mevcutYuzde = sayiCoz(mevcutYuzdeInput.value);
+                const hedefYuzde = sayiCoz(hedefYuzdeInput.value);
+
+                const sonuc = hesaplaYuzdeDusurme(
+                    mevcutKutleKg,
+                    mevcutYuzde,
+                    hedefYuzde,
+                    kapasiteKg
+                );
+
+                sonSonuc = sonuc;
+                sonuclariGuncelle(sonuc);
+
+                seriGecmis.push({
+                    adim: seriGecmis.length + 1,
+                    lotNo,
+                    urunAdi,
+                    ...sonuc
+                });
+
+                kaliciVerileriKaydet();
+                tabloyuGuncelle();
+                devralmaAlaniniGuncelle(true);
+            } catch (err) {
+                hataGoster(err.message || "Geçersiz giriş değeri.");
+            }
+        });
+
+        csvIndirBtn.addEventListener("click", csvIndir);
+
+        gecmisiTemizleBtn.addEventListener("click", () => {
+            seriGecmis = [];
+            sonSonuc = null;
+            lotSayac = LOT_ILK_SIRA;
+            kaliciVerileriKaydet();
+            kartEklenenSu.textContent = "0.00";
+            kartYeniKutle.textContent = "0.00";
+            kartYuzdeDususu.textContent = "0.00";
+            uyarilariGuncelle(null);
+            hataGizle();
+            devralSatiri.classList.add("hidden");
+            tabloyuGuncelle();
+        });
+
+        // --- Başlangıç Yüklemesi ---
+        kaliciVerileriYukle();
+        tabloyuGuncelle();
+        if (seriGecmis.length > 0) {
+            const sonKayit = seriGecmis[seriGecmis.length - 1];
+            sonSonuc = sonKayit;
+            sonuclariGuncelle(sonKayit);
+            devralmaAlaniniGuncelle(true);
+        }
+    </script>
+</body>
+</html>
